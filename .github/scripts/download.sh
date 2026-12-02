@@ -19,6 +19,9 @@ cd "$ROOT" && {
     if [[ -n "$sealosPatch" ]]; then
         podman run --rm -v "$PWD:/pwd" -w /usr/bin --entrypoint /bin/sh ghcr.io/labring/sealos:dev -c "cp -a sealos /pwd"
     else
+        if [[ "$SEALOS" == "5.2.0" ]]; then
+            SEALOS="5.1.2-rc5"
+        fi
         podman run --rm -v "$PWD:/pwd" -w /sealos --entrypoint /bin/sh "$IMAGE_CACHE_NAME:sealos-v$SEALOS-$ARCH" -c "cp -a sealos /pwd"
     fi
     sudo chown "$(whoami)" ./*
