@@ -34,7 +34,9 @@ if ! modprobe -- nf_conntrack >/dev/null 2>&1; then
 fi
 
 # Override the ephemeral port range
-sed -i 's|^net.ipv4.ip_local_port_range=.*|net.ipv4.ip_local_port_range = 4096 65535|' /etc/sysctl.conf || true
+if grep '^net.ipv4.ip_local_port_range=' /etc/sysctl.conf >/dev/null 2>&1; then
+    sed -i 's|^net.ipv4.ip_local_port_range=.*|net.ipv4.ip_local_port_range = 4096 65535|' /etc/sysctl.conf
+fi
 
 sysctl --system
 swapoff --all || true
