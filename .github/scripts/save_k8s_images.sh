@@ -125,7 +125,7 @@ main() {
     local OPENEBS_VERSION_TMP=${OPENEBS_VERSION}
 
     if [[ -z "${SEALOS_VERSION_TMP}" ]]; then
-        SEALOS_VERSION_TMP="5.1.0-rc3"
+        SEALOS_VERSION_TMP="5.2.0"
     elif [[ "${SEALOS_VERSION_TMP}" == "v"* ]]; then
         SEALOS_VERSION_TMP="${SEALOS_VERSION_TMP/v/}"
     fi

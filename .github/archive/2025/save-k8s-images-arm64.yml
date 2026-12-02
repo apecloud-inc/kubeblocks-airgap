@@ -11,12 +11,16 @@ on:
         options:
           - v1.27.7
           - v1.30.13
+          - v1.30.14
+          - v1.31.14
           - v1.32.5
+          - v1.32.10
           - v1.33.3
+          - v1.33.6
       SEALOS_VERSION:
         description: 'sealos version'
         required: false
-        default: 'v5.1.0-rc3'
+        default: 'v5.2.0'
       HELM_VERSION:
         description: 'helm version'
         required: false
