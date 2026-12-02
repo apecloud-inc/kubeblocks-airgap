@@ -108,10 +108,10 @@ d9b96353f51c70429cc245a50f52ca1b  csi-driver-nfs-v4.10.0.tar.gz
 f45696ba18b7d3ce34a9a628cf5b5261  ingress-nginx-v4.12.1-arm64.tar.gz
 d5e82f18c0af8d5341f62972758d017d  kubebench-v0.0.20.tar.gz
 84c2dfcd276cdf98a4412c638c2dbdb3  kubebench-v0.0.20-arm64.tar.gz
-c0cd25bd0c5de2d811d9f80f2f66edd4  kubeblocks-enterprise-v2.3.88.tar.gz
-72e483d121f173ebc78be4ef0a10c3c7  kubeblocks-enterprise-v2.3.88-arm64.tar.gz
-bfa9bdc3f0ee3193249dcd8d1f7af998  kubeblocks-enterprise-patch-v2.3.88.tar.gz
-1b50947c45ef818a110f1c879fd14bba  kubeblocks-enterprise-patch-v2.3.88-arm64.tar.gz
+f75ae94533cb2ee3fe0d7311d0edbec7  kubeblocks-enterprise-v2.3.94.tar.gz
+0e5e2165e83252729dd9a2e0fb36f6bd  kubeblocks-enterprise-v2.3.94-arm64.tar.gz
+63c600fb7f12e0aeaa9b9b64e6336513  kubeblocks-enterprise-patch-v2.3.94.tar.gz
+ad8d14289f36bf037f2f935f3d2dce1e  kubeblocks-enterprise-patch-v2.3.94-arm64.tar.gz
 04b477bfa986fe6d4616030b60365429  metallb-v0.14.4.tar.gz
 551992bea629849bbd6d04edb4647ec6  metallb-v0.14.4-arm64.tar.gz
 bed0605b434ccc70625c1289fbb557fc  metrics-server-v3.12.0.tar.gz
