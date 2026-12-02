@@ -547,8 +547,6 @@ jobs:
     with:
       TYPE: "2"
       CONTENT: "save image ${{ needs.save-amd64-result.outputs.image-pkg-name }} ${{ needs.save-amd64-result.outputs.save-result }}"
-      BOT_TYPE: "specify"
-      BOT_WEBHOOK: "${{ vars.CICD_WEBHOOK }}"
     secrets: inherit
 
   save-arm64-result:
@@ -596,6 +594,4 @@ jobs:
     with:
       TYPE: "2"
       CONTENT: "save image ${{ needs.save-arm64-result.outputs.image-pkg-name }} ${{ needs.save-arm64-result.outputs.save-result }}"
-      BOT_TYPE: "specify"
-      BOT_WEBHOOK: "${{ vars.CICD_WEBHOOK }}"
     secrets: inherit
