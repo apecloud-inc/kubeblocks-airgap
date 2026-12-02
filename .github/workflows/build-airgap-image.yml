@@ -6,7 +6,7 @@ on:
       APP_NAME:
         description: 'app name'
         required: true
-        default: 'kubeblocks'
+        default: 'kubernetes'
         type: choice
         options:
           - nebula
