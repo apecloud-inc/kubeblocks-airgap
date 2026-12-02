@@ -1,14 +1,14 @@
-# kubeblocks-enterprise-patch v2.3.88
-# KubeBlocks-Cloud v2.3.88
-docker.io/apecloud/kubeblocks-console:v2.3.88
-docker.io/apecloud/kubeblocks-console:v2.3.88-rds
-docker.io/apecloud/apiserver:v2.3.88
-docker.io/apecloud/cr4w:v2.3.88
-docker.io/apecloud/kb-cloud-installer:v2.3.88
-docker.io/apecloud/kb-cloud-hook:v2.3.88
-docker.io/apecloud/kb-cloud-docs:v2.3.88
-docker.io/apecloud/kubeblocks-installer:v2.3.88-offline
-docker.io/apecloud/dms:0.4.1
+# kubeblocks-enterprise-patch v2.3.94
+# KubeBlocks-Cloud v2.3.94
+docker.io/apecloud/kubeblocks-console:v2.3.94
+docker.io/apecloud/kubeblocks-console:v2.3.94-rds
+docker.io/apecloud/apiserver:v2.3.94
+docker.io/apecloud/cr4w:v2.3.94
+docker.io/apecloud/kb-cloud-installer:v2.3.94
+docker.io/apecloud/kb-cloud-hook:v2.3.94
+docker.io/apecloud/kb-cloud-docs:v2.3.94
+docker.io/apecloud/kubeblocks-installer:v2.3.94-offline
+docker.io/apecloud/dms:0.4.2
 # KubeBlocks v0.9.6-beta.10
 docker.io/apecloud/kubeblocks:0.9.6-beta.10
 docker.io/apecloud/kubeblocks-dataprotection:0.9.6-beta.10
