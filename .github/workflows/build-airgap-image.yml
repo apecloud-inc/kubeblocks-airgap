@@ -187,7 +187,7 @@ jobs:
       contents: read
     needs: [ build-result ]
     if: ${{ always() }}
-    uses: apecloud-inc/apecloud-cd/.github/workflows/feishui-message.yml@v0.1.0
+    uses: apecloud-inc/apecloud-cd/.github/workflows/feishui-message.yml@v0.6.0
     with:
       TYPE: "2"
       CONTENT: "build image ${{ inputs.APP_NAME }}-airgap:${{ inputs.IMAGE_VERSION }} ${{ needs.build-result.outputs.build-result }}"
