@@ -28,6 +28,7 @@ on:
           - he3sql
           - hive
           - influxdb
+          - inforsuite-redis
           - etcd
           - foundationdb
           - kafka
