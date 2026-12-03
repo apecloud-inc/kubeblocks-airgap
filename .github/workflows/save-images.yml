@@ -21,6 +21,7 @@ on:
           - damengdb
           - doris
           - influxdb
+          - inforsuite-redis
           - etcd
           - elasticsearch
           - foundationdb
