@@ -100,5 +100,5 @@ mariadb:1.0.2
 valkey:1.0.3
 polardb-pg:1.0.1
 dolphindb:1.0.2
-oceanbase-pingan:1.0.5
+oceanbase-pingan:1.0.6
 inforsuite-redis:1.0.3
