@@ -1,2 +1,2 @@
-kubeblocks-cloud:v2.3.94
-kb-cloud-installer:2.3.94
+kubeblocks-cloud:v2.3.98
+kb-cloud-installer:2.3.98
