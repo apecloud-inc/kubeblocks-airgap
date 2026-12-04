@@ -104,7 +104,7 @@ docker.io/apecloud/apecloud-addon-charts:mariadb-1.0.2-v2.3.94
 docker.io/apecloud/apecloud-addon-charts:polardb-pg-1.0.1-v2.3.94
 docker.io/apecloud/apecloud-addon-charts:dolphindb-1.0.2-v2.3.94
 docker.io/apecloud/configmap-reload:v0.5.0
-docker.io/apecloud/apecloud-addon-charts:oceanbase-pingan-1.0.5-v2.3.94
+docker.io/apecloud/apecloud-addon-charts:oceanbase-pingan-1.0.6-v2.3.94
 docker.io/apecloud/apecloud-addon-charts:inforsuite-redis-1.0.3-v2.3.94
 docker.io/apecloud/spilo:18.6
 docker.io/apecloud/spilo-init:0.2
