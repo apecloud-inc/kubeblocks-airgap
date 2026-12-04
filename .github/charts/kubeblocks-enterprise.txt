@@ -1,7 +1,7 @@
 kubeblocks:0.9.6-beta.10
 kubeblocks:1.0.3-beta.22
-kubeblocks-cloud:v2.3.98
-kb-cloud-installer:2.3.98
+kubeblocks-cloud:v2.3.99
+kb-cloud-installer:2.3.99
 gemini:0.13.14
 gemini-monitor:0.13.14
 casdoor-helm-charts:v1.753.0
