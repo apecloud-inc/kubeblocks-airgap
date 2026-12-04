@@ -51,6 +51,7 @@ on:
           - nebula
           - oceanbase
           - oceanbase-proxy
+          - oceanbase-pingan
           - oracle
           - postgresql
           - postgres-operator
