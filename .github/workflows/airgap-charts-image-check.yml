@@ -22,13 +22,13 @@ run-name: check airgap charts images ${{ inputs.RELEASE_VERSION }}
 env:
   CR_TOKEN: ${{ secrets.PERSONAL_ACCESS_TOKEN }}
   HELM_VERSION: v3.15.4
-  CHART_PROJECT_ID: ${{ secrets.JIHULAB_PROJECT_ID }}
-  CHART_ACCESS_USER: ${{ secrets.JIHULAB_ACCESS_USER }}
-  CHART_ACCESS_TOKEN: ${{ secrets.JIHULAB_ACCESS_TOKEN }}
+  CHART_PROJECT_ID: ${{ secrets.t  }}
+  CHART_ACCESS_USER: ${{ secrets.GITLAB_ACCESS_USER }}
+  CHART_ACCESS_TOKEN: ${{ secrets.GITLAB_ACCESS_TOKEN }}
   MANIFESTS_FILE: "apecloud/manifests/deploy-manifests.yaml"
   CHECK_ENGINE_FILE: "apecloud/fountain/hack/check-engine-images.py"
-  HELM_ENTERPRISE_USERNAME: ${{ secrets.JIHULAB_ACCESS_USER }}
-  HELM_ENTERPRISE_PASSWORD: ${{ secrets.JIHULAB_ACCESS_TOKEN }}
+  HELM_ENTERPRISE_USERNAME: ${{ secrets.GITLAB_ACCESS_USER }}
+  HELM_ENTERPRISE_PASSWORD: ${{ secrets.GITLAB_ACCESS_TOKEN }}
 
 jobs:
   images-check:
