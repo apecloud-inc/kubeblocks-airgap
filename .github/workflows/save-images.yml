@@ -21,6 +21,7 @@ on:
           - damengdb
           - doris
           - influxdb
+          - inforsuite-redis
           - etcd
           - elasticsearch
           - foundationdb
@@ -50,6 +51,7 @@ on:
           - nebula
           - oceanbase
           - oceanbase-proxy
+          - oceanbase-pingan
           - oracle
           - postgresql
           - postgres-operator

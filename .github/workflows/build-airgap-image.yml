@@ -6,7 +6,7 @@ on:
       APP_NAME:
         description: 'app name'
         required: true
-        default: 'kubernetes'
+        default: 'kubeblocks'
         type: choice
         options:
           - nebula
@@ -187,10 +187,8 @@ jobs:
       contents: read
     needs: [ build-result ]
     if: ${{ always() }}
-    uses: apecloud-inc/apecloud-cd/.github/workflows/feishui-message.yml@v0.6.0
+    uses: apecloud-inc/apecloud-cd/.github/workflows/feishui-message.yml@v0.1.0
     with:
       TYPE: "2"
       CONTENT: "build image ${{ inputs.APP_NAME }}-airgap:${{ inputs.IMAGE_VERSION }} ${{ needs.build-result.outputs.build-result }}"
-      BOT_TYPE: "specify"
-      BOT_WEBHOOK: "${{ vars.CICD_WEBHOOK }}"
     secrets: inherit

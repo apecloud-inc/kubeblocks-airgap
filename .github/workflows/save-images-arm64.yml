@@ -28,6 +28,7 @@ on:
           - he3sql
           - hive
           - influxdb
+          - inforsuite-redis
           - etcd
           - foundationdb
           - kafka
@@ -43,6 +44,7 @@ on:
           - nebula
           - oceanbase
           - oceanbase-arm
+          - oceanbase-pingan
           - postgresql
           - qdrant
           - redis

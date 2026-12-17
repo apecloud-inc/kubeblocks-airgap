@@ -77,7 +77,7 @@ jobs:
                           || "${release_name}" == "mssql"* 
                           || "${release_name}" == "goldendb"* 
                            || "${release_name}" == "dolphindb"* 
-                          || ("${release_name}" == "oceanbase"* && "${release_name}" != "oceanbase-proxy"* && "$filePath" == ".github/images/1.0/"*".txt") ]]; then
+                          || ("${release_name}" == "oceanbase"* && "${release_name}" != "oceanbase-proxy"* && "${release_name}" != "oceanbase-pingan"* && "$filePath" == ".github/images/1.0/"*".txt") ]]; then
                           cmd=$cmd"--workflow-id \"save-images.yml\" "
                       else
                           cmd=$cmd"--workflow-id \"save-images.yml|save-images-arm64.yml\" "
