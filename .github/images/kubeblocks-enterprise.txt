@@ -111,20 +111,13 @@ docker.io/apecloud/spilo-init:0.2
 docker.io/apecloud/dbctl:0.2.0
 # casdoor v1.753.0
 docker.io/apecloud/casdoor:v1.753.0
-# KubeBlocks v0.9.6-beta.10
-docker.io/apecloud/kubeblocks:0.9.6-beta.10
-docker.io/apecloud/kubeblocks-dataprotection:0.9.6-beta.10
-docker.io/apecloud/kubeblocks-datascript:0.9.6-beta.10
-docker.io/apecloud/kubeblocks-tools:0.9.6-beta.10
-docker.io/apecloud/kubeblocks-charts:0.9.6-beta.10
-docker.io/apecloud/datasafed:0.2.3
-docker.io/apecloud/snapshot-controller:v6.2.1
 # KubeBlocks v1.0.3-beta.23
 docker.io/apecloud/kubeblocks:1.0.3-beta.23
 docker.io/apecloud/kubeblocks-dataprotection:1.0.3-beta.23
 docker.io/apecloud/kubeblocks-tools:1.0.3-beta.23
 docker.io/apecloud/kubeblocks-charts:1.0.3-beta.23
 docker.io/apecloud/datasafed:0.2.3
+docker.io/apecloud/snapshot-controller:v6.2.1
 # Gemini v0.13.16
 docker.io/apecloud/gemini:0.13.16
 docker.io/apecloud/gemini-tools:0.13.16

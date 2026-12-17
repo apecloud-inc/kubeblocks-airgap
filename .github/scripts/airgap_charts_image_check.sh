@@ -8,12 +8,12 @@ SKIP_DELETE_FILE=${5:-""}
 
 add_chart_repo() {
     echo "helm repo add ${KB_REPO_NAME}  ${KB_REPO_URL}"
-    helm repo add ${KB_REPO_NAME} ${KB_REPO_URL}
-    helm repo update ${KB_REPO_NAME}
+    helm repo add "${KB_REPO_NAME}" "${KB_REPO_URL}" || return 1
+    helm repo update "${KB_REPO_NAME}" || return 1
 
     echo "helm repo add ${KB_ENT_REPO_NAME} --username *** --password *** ${KB_ENT_REPO_URL}"
-    helm repo add ${KB_ENT_REPO_NAME} --username ${CHART_ACCESS_USER} --password ${CHART_ACCESS_TOKEN} ${KB_ENT_REPO_URL}
-    helm repo update ${KB_ENT_REPO_NAME}
+    helm repo add "${KB_ENT_REPO_NAME}" --username "${CHART_ACCESS_USER}" --password "${CHART_ACCESS_TOKEN}" "${KB_ENT_REPO_URL}" || return 1
+    helm repo update "${KB_ENT_REPO_NAME}" || return 1
 }
 
 check_service_version_images() {
@@ -406,6 +406,86 @@ check_kubeblocks_enterprise_txt() {
     echo "Summary: Found ${obsolete_count} images in kubeblocks-enterprise.txt but not in manifests (warnings only)"
 }
 
+# A 0.9/1.0 directory represents an addon line, not a required version in every release.
+has_addon_versions() {
+    local addon_version_head=$1
+    local manifest_versions
+    if ! manifest_versions=$(yq e '[to_entries[].value[] | select(.isAddon == true and .type == "engine") | .version | select(. != null)] | join(" ")' "${MANIFESTS_FILE}" 2>/dev/null); then
+        # Let the normal check report malformed manifests instead of silently skipping them.
+        return 0
+    fi
+
+    local manifest_version
+    for manifest_version in ${manifest_versions}; do
+        if [[ "${manifest_version#v}" == "${addon_version_head}."* ]]; then
+            return 0
+        fi
+    done
+    return 1
+}
+
+# Resolve all version-specific metadata from the same manifest entry.
+# Retired lines are skipped; drift within an active line remains an error.
+resolve_chart_version() {
+    local chart_name_tmp=$1
+    local requested_version=$2
+
+    chart_index=0
+    service_versions=""
+
+    if [[ "${IMAGES_TXT_DIR}" == ".github/images" ]]; then
+        chart_version=${requested_version}
+        if [[ -z "${chart_version}" ]]; then
+            chart_version=$(yq e ".${chart_name_tmp}[0].version" "${MANIFESTS_FILE}")
+        fi
+        if [[ -z "${chart_version}" ]]; then
+            return 1
+        fi
+        return 0
+    fi
+
+    local addon_version_head=${IMAGES_TXT_DIR##*/}
+    requested_version=${requested_version#v}
+    chart_version=""
+    chart_index=-1
+
+    local chart_versions
+    local stream_versions=""
+    chart_versions=$(yq e '[.'"${chart_name_tmp}"'[].version] | join("|")' "${MANIFESTS_FILE}")
+
+    local chart_version_tmp
+    local normalized_version
+    local index=0
+    for chart_version_tmp in ${chart_versions//|/ }; do
+        normalized_version=${chart_version_tmp#v}
+        if [[ "${normalized_version}" == "${addon_version_head}."* ]]; then
+            stream_versions="${stream_versions:+${stream_versions}|}${normalized_version}"
+            if [[ -z "${requested_version}" || "${normalized_version}" == "${requested_version}" ]]; then
+                chart_version=${normalized_version}
+                chart_index=${index}
+                break
+            fi
+        fi
+        index=$((index + 1))
+    done
+
+    if [[ ${chart_index} -lt 0 ]]; then
+        if [[ -z "${stream_versions}" ]]; then
+            echo "$(tput -T xterm setaf 3)Skip chart ${chart_name_tmp} ${requested_version}: no ${addon_version_head} version found in manifests$(tput -T xterm sgr0)"
+        else
+            check_result_tmp="$(tput -T xterm setaf 1)Not found ${chart_name_tmp} ${requested_version} in manifests ${stream_versions} $(tput -T xterm sgr0)"
+            echo "${check_result_tmp}"
+            echo "${check_result_tmp}" >> check_airgap_result
+            echo 1 > exit_result
+        fi
+        return 1
+    fi
+
+    if [[ $(yq e ".${chart_name_tmp}[${chart_index}] | has(\"serviceVersions\")" "${MANIFESTS_FILE}" 2>/dev/null) == "true" ]]; then
+        service_versions=$(yq e '[.'"${chart_name_tmp}"'['"${chart_index}"'].serviceVersions[]] | join(",")' "${MANIFESTS_FILE}")
+    fi
+}
+
 check_charts_images() {
     touch exit_result check_airgap_result
     echo 0 > exit_result
@@ -460,56 +540,11 @@ check_charts_images() {
         fi
 
         set_values=""
-        is_enterprise=$(yq e "."${chart_name}"[0].isEnterprise"  ${MANIFESTS_FILE})
         chart_version=$(head -n 1 "${image_txt_path}" | awk '{print $3}')
-        if [[ -z "${chart_version}" ]]; then
-            if [[ "${IMAGES_TXT_DIR}" == ".github/images" ]]; then
-                chart_version=$(yq e "."${chart_name}"[0].version"  ${MANIFESTS_FILE})
-            else
-                chart_versions=$(yq e '[.'${chart_name}'[].version] | join("|")' ${MANIFESTS_FILE})
-                ADDON_VERSION_HEAD=${IMAGES_TXT_DIR##*/}
-                chart_index=0
-                for chart_version_tmp in $(echo "$chart_versions" | sed 's/|/ /g'); do
-                    if [[ "${ADDON_VERSION_HEAD}."* == "${chart_version_tmp}" ]]; then
-                        chart_version=${chart_version_tmp}
-                        break
-                    fi
-                    chart_index=$(( $chart_index + 1 ))
-                done
-                if yq e '.'${chart_name}'['${chart_index}'] | has("serviceVersions")' "${MANIFESTS_FILE}" >/dev/null 2>&1; then
-                    if [[ "${chart_version}" == "v"* ]]; then
-                        chart_version="${chart_version/v/}"
-                    fi
-                    service_versions=$(yq e '[.'${chart_name}'['${chart_index}'].serviceVersions[]] | join(",")' ${MANIFESTS_FILE})
-                fi
-            fi
-
-            if [[ -z "${chart_version}" ]]; then
-                continue
-            fi
-        elif [[ "${IMAGES_TXT_DIR}" != ".github/images" ]]; then
-            chart_versions=$(yq e '[.'${chart_name}'[].version] | join("|")' ${MANIFESTS_FILE})
-            chart_index=0
-            chart_version_include=0
-            for chart_version_tmp in $(echo "$chart_versions" | sed 's/|/ /g'); do
-                if [[ "${chart_version}" == "v"* ]]; then
-                    chart_version="${chart_version/v/}"
-                fi
-                if [[ "${chart_version_tmp}" == "${chart_version}" ]]; then
-                    chart_version_include=1
-                    break
-                fi
-                chart_index=$(( $chart_index + 1 ))
-            done
-            if [[ $chart_version_include -eq 0 && -n "${chart_versions}" ]]; then
-                check_result_tmp="$(tput -T xterm setaf 1)Not found ${chart_name} ${chart_version} in manifests ${chart_versions} $(tput -T xterm sgr0)"
-                echo "${check_result_tmp}"
-                echo "${check_result_tmp}" >> check_airgap_result
-            fi
-            if yq e '.'${chart_name}'['${chart_index}'] | has("serviceVersions")' "${MANIFESTS_FILE}" >/dev/null 2>&1; then
-                service_versions=$(yq e '[.'${chart_name}'['${chart_index}'].serviceVersions[]] | join(",")' ${MANIFESTS_FILE})
-            fi
+        if ! resolve_chart_version "${chart_name}" "${chart_version}"; then
+            continue
         fi
+        is_enterprise=$(yq e ".${chart_name}[${chart_index}].isEnterprise" "${MANIFESTS_FILE}")
         chart_images=$(cat "${image_txt_path}" | (grep -v "#" || true))
         case $chart_name in
             kubeblocks-cloud)
@@ -550,8 +585,20 @@ main() {
     local KB_REPO_URL="https://apecloud.github.io/helm-charts"
     local KB_ENT_REPO_NAME="kb-ent-charts"
     local KB_ENT_REPO_URL="https://jihulab.com/api/v4/projects/${CHART_PROJECT_ID}/packages/helm/stable"
+    local addon_version_head=${IMAGES_TXT_DIR##*/}
+
+    if [[ "${IMAGES_TXT_DIR}" != ".github/images" && ( "${addon_version_head}" == "0.9" || "${addon_version_head}" == "1.0" ) ]]; then
+        if [[ -f "${MANIFESTS_FILE}" ]] && ! has_addon_versions "${addon_version_head}"; then
+            echo "Skip addon ${addon_version_head} image check: no ${addon_version_head} addon versions found in ${MANIFESTS_FILE}"
+            exit 0
+        fi
+    fi
+
     if [[ "${ADD_CHART}" == "true" ]]; then
-        add_chart_repo
+        if ! add_chart_repo; then
+            echo "Error: Failed to configure Helm chart repositories" >&2
+            exit 1
+        fi
     else
         KB_REPO_NAME="kubeblocks-addons"
         KB_REPO_URL="https://jihulab.com/api/v4/projects/150246/packages/helm/stable"
