@@ -1279,30 +1279,41 @@ generate_release_note() {
         fi
     done
 
-    # add addons images to release note
+    # Add only addon versions that exist in the manifest. Legacy 0.9 files may
+    # remain in the repository for manual builds without entering new releases.
     mapfile -t addon_files < <(yq e 'with_entries(select(.value[0].type == "engine" and .value[0].isAddon == true)) | keys | .[]' "${MANIFESTS_FILE}" 2>/dev/null || true)
     for addon_name in "${addon_files[@]}"; do
-        # 0.9 directory: damengdb uses -arm variant
-        if [[ "${addon_name}" == "damengdb" ]]; then
-            image_file_path=".github/images/0.9/${addon_name}-arm.txt"
-        else
-            image_file_path=".github/images/0.9/${addon_name}.txt"
-        fi
-        if [[ -f "${image_file_path}" ]]; then
-            echo "add ${addon_name} (0.9) to release note"
-            cat ${image_file_path} >> "$release_note_file"
-        fi
+        mapfile -t addon_versions < <(yq e ".${addon_name}[].version" "${MANIFESTS_FILE}" 2>/dev/null || true)
+        for addon_version in "${addon_versions[@]}"; do
+            case "${addon_version}" in
+                0.9.*)
+                    addon_dir="0.9"
+                    # The 0.9 damengdb list uses the ARM variant.
+                    if [[ "${addon_name}" == "damengdb" ]]; then
+                        image_file_path=".github/images/${addon_dir}/${addon_name}-arm.txt"
+                    else
+                        image_file_path=".github/images/${addon_dir}/${addon_name}.txt"
+                    fi
+                ;;
+                1.0.*)
+                    addon_dir="1.0"
+                    # The 1.0 oceanbase and dolphindb lists use ARM variants.
+                    if [[ "${addon_name}" == "oceanbase" || "${addon_name}" == "dolphindb" ]]; then
+                        image_file_path=".github/images/${addon_dir}/${addon_name}-arm.txt"
+                    else
+                        image_file_path=".github/images/${addon_dir}/${addon_name}.txt"
+                    fi
+                ;;
+                *)
+                    continue
+                ;;
+            esac
 
-        # 1.0 directory: oceanbase and dolphindb use -arm variant
-        if [[ "${addon_name}" == "oceanbase" || "${addon_name}" == "dolphindb" ]]; then
-            image_file_path=".github/images/1.0/${addon_name}-arm.txt"
-        else
-            image_file_path=".github/images/1.0/${addon_name}.txt"
-        fi
-        if [[ -f "${image_file_path}" ]]; then
-            echo "add ${addon_name} (1.0) to release note"
-            cat ${image_file_path} >> "$release_note_file"
-        fi
+            if [[ -f "${image_file_path}" ]]; then
+                echo "add ${addon_name} (${addon_version}) to release note"
+                cat "${image_file_path}" >> "$release_note_file"
+            fi
+        done
     done
     git add "$release_note_file"
 }
