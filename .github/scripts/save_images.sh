@@ -732,114 +732,55 @@ with open('$tmp_file', 'w') as f:
 
 update_addon_chart_versions_from_manifest() {
     local charts_file=".github/charts/kubeblocks-enterprise.txt"
-    
+
     if [[ ! -f "$charts_file" ]]; then
         echo "Charts file not found: $charts_file"
         return
     fi
-    
+
     echo "$(tput -T xterm setaf 3)Updating addon chart versions in kubeblocks-enterprise.txt$(tput -T xterm sgr0)"
-    
+
     # Dynamically extract all engine addons from manifest
     mapfile -t engine_addons < <(yq e 'with_entries(select(.value[0].type == "engine" and .value[0].isAddon == true)) | keys | .[]' "${MANIFESTS_FILE}" 2>/dev/null || true)
-    
+
     for addon_name in "${engine_addons[@]}"; do
-        # Get versions from manifest
-        mapfile -t manifest_versions < <(yq e ".${addon_name}[].version" ${MANIFESTS_FILE} 2>/dev/null || true)
-        
+        mapfile -t manifest_versions < <(yq e ".${addon_name}[].version" "${MANIFESTS_FILE}" 2>/dev/null || true)
         if [[ ${#manifest_versions[@]} -eq 0 ]]; then
-            # No versions in manifest, skip
             continue
         fi
-        
-        # Get existing versions from charts file
-        mapfile -t existing_lines < <(grep "^${addon_name}:" "$charts_file" || true)
-        
-        # Build arrays of existing and manifest versions for comparison
-        local existing_versions=()
-        for line in "${existing_lines[@]}"; do
-            if [[ -n "$line" ]]; then
-                local ver="${line#*:}"
-                existing_versions+=("$ver")
-            fi
-        done
-        
-        # Find versions to add (in manifest but not in existing)
-        local versions_to_add=()
-        for manifest_ver in "${manifest_versions[@]}"; do
-            local found=0
-            for existing_ver in "${existing_versions[@]}"; do
-                if [[ "$manifest_ver" == "$existing_ver" ]]; then
-                    found=1
-                    break
-                fi
-            done
-            if [[ $found -eq 0 ]]; then
-                versions_to_add+=("$manifest_ver")
-            fi
-        done
-        
-        # Find versions to remove (in existing but not in manifest)
-        local versions_to_remove=()
-        for existing_ver in "${existing_versions[@]}"; do
-            local found=0
-            for manifest_ver in "${manifest_versions[@]}"; do
-                if [[ "$existing_ver" == "$manifest_ver" ]]; then
-                    found=1
-                    break
-                fi
-            done
-            if [[ $found -eq 0 ]]; then
-                versions_to_remove+=("$existing_ver")
-            fi
-        done
-        
-        # Update existing versions (match by position) - only update positions that exist in both arrays
-        local existing_count=${#existing_lines[@]}
-        local manifest_count=${#manifest_versions[@]}
-        local min_count=$((existing_count < manifest_count ? existing_count : manifest_count))
-        
-        for ((idx=0; idx<min_count; idx++)); do
-            local manifest_ver="${manifest_versions[$idx]}"
-            local existing_line="${existing_lines[$idx]}"
-            local existing_ver="${existing_line#*:}"
-            
-            if [[ "$manifest_ver" != "$existing_ver" ]]; then
-                echo "    Updating ${addon_name}:${existing_ver} -> ${addon_name}:${manifest_ver}"
-                # Use fixed string replacement instead of regex to avoid escaping issues
-                if [[ "$UNAME" == "Darwin" ]]; then
-                    local tmp_charts=$(mktemp)
-                    awk -v old="$existing_line" -v new="${addon_name}:${manifest_ver}" '{if ($0 == old) print new; else print}' "$charts_file" > "$tmp_charts"
-                    mv "$tmp_charts" "$charts_file"
-                else
-                    local tmp_charts=$(mktemp)
-                    awk -v old="$existing_line" -v new="${addon_name}:${manifest_ver}" '{if ($0 == old) print new; else print}' "$charts_file" > "$tmp_charts"
-                    mv "$tmp_charts" "$charts_file"
-                fi
-            fi
-        done
-        
-        # Add new versions (only if manifest has more versions than existing)
-        if [[ $manifest_count -gt $existing_count ]]; then
-            for ver in "${versions_to_add[@]}"; do
-                echo "    Adding ${addon_name}:${ver}"
-                echo "${addon_name}:${ver}" >> "$charts_file"
-            done
-        fi
-        
-        # Remove obsolete versions (only if existing has more versions than manifest)
-        if [[ $existing_count -gt $manifest_count ]]; then
-            for ver in "${versions_to_remove[@]}"; do
-                echo "    Removing ${addon_name}:${ver}"
-                if [[ "$UNAME" == "Darwin" ]]; then
-                    sed -i '' "/^${addon_name}:${ver}$/d" "$charts_file"
-                else
-                    sed -i "/^${addon_name}:${ver}$/d" "$charts_file"
-                fi
-            done
-        fi
+
+        echo "  Reconciling ${addon_name} chart versions: ${manifest_versions[*]}"
+
+        # Rebuild every entry for this addon from the manifest in one pass.
+        # This handles additions, removals, and reorders without positional renames
+        # that can turn two distinct versions into duplicate lines.
+        local tmp_charts
+        tmp_charts=$(mktemp)
+        awk -v chart_name="${addon_name}" -v desired_versions="${manifest_versions[*]}" '
+            BEGIN {
+                desired_count = split(desired_versions, versions, " ")
+            }
+            index($0, chart_name ":") == 1 {
+                if (!written) {
+                    for (i = 1; i <= desired_count; i++) {
+                        print chart_name ":" versions[i]
+                    }
+                    written = 1
+                }
+                next
+            }
+            { print }
+            END {
+                if (!written) {
+                    for (i = 1; i <= desired_count; i++) {
+                        print chart_name ":" versions[i]
+                    }
+                }
+            }
+        ' "$charts_file" > "$tmp_charts"
+        mv "$tmp_charts" "$charts_file"
     done
-    
+
     echo "$(tput -T xterm setaf 2)Addon chart versions updated successfully$(tput -T xterm sgr0)"
 }
 
@@ -892,123 +833,44 @@ update_addon_image_chart_versions_from_manifest() {
             # Use word boundary or end-of-pattern matching to avoid matching similar addon names (e.g., oceanbase vs oceanbase-proxy)
             mapfile -t existing_lines < <(grep "docker.io/apecloud/apecloud-addon-charts:${addon_name}-[0-9]" "$images_file" || true)
             
-            # Build arrays of existing and manifest versions for comparison
-            local existing_versions=()
-            for line in "${existing_lines[@]}"; do
-                if [[ -n "$line" ]]; then
-                    # Extract version from line like docker.io/apecloud/apecloud-addon-charts:addon_name-version
-                    # Strip Cloud suffix for comparison (so old no-suffix lines get updated to new suffixed version)
-                    local ver="${line#*${addon_name}-}"
-                    ver="${ver%% *}"  # Remove any trailing spaces
-                    ver="${ver%%-v*}"  # NEW: normalize suffix for base version comparison
-                    existing_versions+=("$ver")
-                fi
-            done
-            
-            # Find versions to add (in manifest but not in existing)
-            local versions_to_add=()
-            for manifest_ver in "${manifest_versions[@]}"; do
-                local found=0
-                for existing_ver in "${existing_versions[@]}"; do
-                    if [[ "$manifest_ver" == "$existing_ver" ]]; then
-                        found=1
-                        break
-                    fi
-                done
-                if [[ $found -eq 0 ]]; then
-                    versions_to_add+=("$manifest_ver")
-                fi
-            done
-            
-            # Find versions to remove (in existing but not in manifest)
-            local versions_to_remove=()
-            for existing_ver in "${existing_versions[@]}"; do
-                local found=0
-                for manifest_ver in "${manifest_versions[@]}"; do
-                    if [[ "$existing_ver" == "$manifest_ver" ]]; then
-                        found=1
-                        break
-                    fi
-                done
-                if [[ $found -eq 0 ]]; then
-                    versions_to_remove+=("$existing_ver")
-                fi
-            done
-            
-            # Update existing image chart versions (match by position) - only update positions that exist in both arrays
             local existing_count=${#existing_lines[@]}
-            local manifest_count=${#manifest_versions[@]}
-            local min_count=$((existing_count < manifest_count ? existing_count : manifest_count))
-            
-            for ((idx=0; idx<min_count; idx++)); do
-                local manifest_ver="${manifest_versions[$idx]}"
-                local existing_line="${existing_lines[$idx]}"
-                local existing_ver="${existing_line#*${addon_name}-}"
-                existing_ver="${existing_ver%% *}"  # Extract version
-                
-                local new_tag="${addon_name}-${manifest_ver}${cloud_suffix}"
-                if [[ "$manifest_ver" != "$existing_ver" ]] || [[ -n "$cloud_suffix" && "$existing_line" != *"${cloud_suffix}"* ]]; then
-                    echo "    Updating ${existing_line} -> docker.io/apecloud/apecloud-addon-charts:${new_tag}"
-                    # Use fixed string replacement instead of regex to avoid escaping issues
-                    if [[ "$UNAME" == "Darwin" ]]; then
-                        local tmp_images=$(mktemp)
-                        awk -v old="$existing_line" -v new="docker.io/apecloud/apecloud-addon-charts:${new_tag}" '{if ($0 == old) print new; else print}' "$images_file" > "$tmp_images"
-                        mv "$tmp_images" "$images_file"
-                    else
-                        local tmp_images=$(mktemp)
-                        awk -v old="$existing_line" -v new="docker.io/apecloud/apecloud-addon-charts:${new_tag}" '{if ($0 == old) print new; else print}' "$images_file" > "$tmp_images"
-                        mv "$tmp_images" "$images_file"
-                    fi
-                fi
-            done
-            
-            # Add new image chart versions (only if manifest has more versions than existing)
-            if [[ $manifest_count -gt $existing_count ]]; then
-                for ver in "${versions_to_add[@]}"; do
-                    local new_tag="${addon_name}-${ver}${cloud_suffix}"
-                    echo "    Adding docker.io/apecloud/apecloud-addon-charts:${new_tag}"
-                    
-                    # Find the insertion point: before the first comment line that's not a version comment at the beginning
-                    # We want to insert before lines like "# casdoor", "# KubeBlocks", etc.
-                    local insert_line=""
-                    
-                    # Find all comment lines
-                    while IFS=: read -r line_num line_content; do
-                        # Skip comments at the very beginning of file (lines 1-5)
-                        if [[ $line_num -le 5 ]]; then
-                            continue
-                        fi
-                        # This is a good insertion point (before this comment)
-                        insert_line=$((line_num - 1))
-                        break
-                    done < <(grep -n "^# " "$images_file")
-                    
-                    if [[ -z "$insert_line" ]]; then
-                        # If no suitable comment found, append to end
-                        echo "docker.io/apecloud/apecloud-addon-charts:${new_tag}" >> "$images_file"
-                    else
-                        # Insert before the comment line
-                        local tmp_images=$(mktemp)
-                        head -n "$insert_line" "$images_file" > "$tmp_images"
-                        echo "docker.io/apecloud/apecloud-addon-charts:${new_tag}" >> "$tmp_images"
-                        tail -n +$((insert_line + 1)) "$images_file" >> "$tmp_images"
-                        mv "$tmp_images" "$images_file"
-                    fi
-                done
-            fi
-            
-            # Remove obsolete image chart versions (only if existing has more versions than manifest)
-            if [[ $existing_count -gt $manifest_count ]]; then
-                for ver in "${versions_to_remove[@]}"; do
-                    echo "    Removing docker.io/apecloud/apecloud-addon-charts:${addon_name}-${ver}*"
-                    # Broader pattern to match both old (no suffix) and new (with Cloud suffix) lines
-                    if [[ "$UNAME" == "Darwin" ]]; then
-                        sed -i '' "/docker.io\/apecloud\/apecloud-addon-charts:${addon_name}-${ver}/d" "$images_file"
-                    else
-                        sed -i "/docker.io\/apecloud\/apecloud-addon-charts:${addon_name}-${ver}/d" "$images_file"
-                    fi
-                done
-            fi
+            echo "    Reconciling ${addon_name} chart images: ${manifest_versions[*]}"
+
+            # Rebuild this addon's chart images from the manifest in one pass.
+            # The digit check prevents oceanbase from matching oceanbase-proxy.
+            local tmp_images
+            tmp_images=$(mktemp)
+            awk -v image_prefix="docker.io/apecloud/apecloud-addon-charts:${addon_name}-" \
+                -v desired_versions="${manifest_versions[*]}" \
+                -v cloud_suffix="${cloud_suffix}" \
+                -v existing_count="${existing_count}" '
+                function print_desired(    i) {
+                    for (i = 1; i <= desired_count; i++) {
+                        print image_prefix versions[i] cloud_suffix
+                    }
+                }
+                BEGIN {
+                    desired_count = split(desired_versions, versions, " ")
+                }
+                index($0, image_prefix) == 1 && substr($0, length(image_prefix) + 1, 1) ~ /^[0-9]$/ {
+                    if (!written) {
+                        print_desired()
+                        written = 1
+                    }
+                    next
+                }
+                existing_count == 0 && !written && NR > 5 && $0 ~ /^# / {
+                    print_desired()
+                    written = 1
+                }
+                { print }
+                END {
+                    if (!written) {
+                        print_desired()
+                    }
+                }
+            ' "$images_file" > "$tmp_images"
+            mv "$tmp_images" "$images_file"
         done
     done
     

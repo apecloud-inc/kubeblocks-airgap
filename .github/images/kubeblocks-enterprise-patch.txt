@@ -9,12 +9,6 @@ docker.io/apecloud/kb-cloud-hook:v2.2.137
 docker.io/apecloud/kb-cloud-docs:v2.2.137
 docker.io/apecloud/kubeblocks-installer:v2.2.137-offline
 docker.io/apecloud/dms:0.0.3-beta.3
-# KubeBlocks v0.9.6-beta.10
-docker.io/apecloud/kubeblocks:0.9.6-beta.10
-docker.io/apecloud/kubeblocks-dataprotection:0.9.6-beta.10
-docker.io/apecloud/kubeblocks-datascript:0.9.6-beta.10
-docker.io/apecloud/kubeblocks-tools:0.9.6-beta.10
-docker.io/apecloud/kubeblocks-charts:0.9.6-beta.10
 # KubeBlocks v1.0.3-beta.10
 docker.io/apecloud/kubeblocks:1.0.3-beta.10
 docker.io/apecloud/kubeblocks-dataprotection:1.0.3-beta.10
