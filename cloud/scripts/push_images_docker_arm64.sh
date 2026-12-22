@@ -34,12 +34,43 @@ echo "# pushed-ok" > "$PUSHED_OK_FILE"
 trap 'rm -f "$PUSHED_OK_FILE" "$FAILED_BODY_FILE"' EXIT
 LIST_PUSH_FAILED=0
 
-# 读取镜像列表文件，对每个镜像修改 tag 并 push
-while IFS= read -r image; do
-    if [[ $image = \#* || -z "$image" ]]; then
-        continue
-    fi
+# 预检通过后再按清单推送，避免缺少镜像时只推送一部分。
+local_images=$(docker images --format '{{.Repository}}:{{.Tag}}')
+awk '
+    FILENAME == "-" { available[$0] = 1; next }
+    /^[[:space:]]*(#|$)/ { next }
+    {
+        image = $0
+        sub(/\r$/, "", image)
+        source = image
+        if (image ~ /^docker\.io\//) {
+            short_name = image
+            sub(/^docker\.io\//, "", short_name)
+            local_name = short_name
+            sub(/^library\//, "", local_name)
+            if (("localhost/" local_name) in available) source = "localhost/" local_name
+            else if (image in available) source = image
+            else if (short_name in available) source = short_name
+            else source = local_name
+        }
+        if (source in available) {
+            print $0 "\t" source
+        } else if (!missing[image]++) {
+            printf "\033[31m缺少本地镜像：%s\033[0m\n", image > "/dev/stderr"
+            count++
+        }
+    }
+    END {
+        if (count) {
+            printf "\033[31m共缺少 %d 个镜像，请加载后重新推送。\033[0m\n", count > "/dev/stderr"
+            exit 1
+        }
+    }
+' - "$IMAGES_LIST_FILE" <<< "$local_images" > "$FAILED_BODY_FILE"
+unset local_images
 
+while IFS=$'\t' read -r original_image local_image; do
+    image=${original_image%$'\r'}
     # 提取镜像名和标签
     image_name=$(echo "$image" | cut -d":" -f1)
     image_tag=$(echo "$image" | cut -d":" -f2)
@@ -58,25 +89,9 @@ while IFS= read -r image; do
     fi
 
     new_image="${new_image_name}:${image_tag}-arm64"
-    # 对镜像执行 docker tag
-    image_tmp="$image"
-    if [[ "$image" == "docker.io/library/"* ]]; then
-        image=${image/docker.io\/library\//localhost\/}
-    elif [[ "$image" == "docker.io/"* ]]; then
-        image=${image/docker.io\//localhost\/}
-    fi
     set +e
-    docker tag "$image" "$new_image"
+    docker tag "$local_image" "$new_image"
     tag_ret=$?
-    if [[ "$tag_ret" != "0" ]]; then
-        docker tag "$image_tmp" "$new_image"
-        tag_ret=$?
-        if [[ "$tag_ret" != "0" ]]; then
-            image_tmp_2=${image_tmp/docker.io\//}
-            docker tag "$image_tmp_2" "$new_image"
-            tag_ret=$?
-        fi
-    fi
     if [[ "$tag_ret" == "0" ]]; then
         docker push "$new_image"
         tag_ret=$?
@@ -86,10 +101,10 @@ while IFS= read -r image; do
         echo "❌ $(tput -T xterm setaf 1) $image 推送失败 $(tput -T xterm sgr0)"
         continue
     fi
-    printf '%s\n' "$image" >> "$PUSHED_OK_FILE"
+    printf '%s\n' "$original_image" >> "$PUSHED_OK_FILE"
     echo "✅ $(tput -T xterm setaf 2) $new_image pushed successfully $(tput -T xterm sgr0)"
 
-done < "$IMAGES_LIST_FILE"
+done < "$FAILED_BODY_FILE"
 
 # 全量列表只写出未成功镜像。失败文件里只把这次成功的行改成注释，不重写文件。
 FAILED_FILE="kubeblocks-image-list-failed.txt"
@@ -98,17 +113,18 @@ if [[ "$IMAGES_LIST_FILE" == "$FAILED_FILE" ]]; then
     NR==FNR { if ($0 != "") ok[$0]++; next }
     {
         line = $0
-        if (line !~ /^#/ && line != "" && ok[line] > 0) { ok[line]--; print "# " line; next }
+        if (line !~ /^[[:space:]]*(#|$)/ && ok[line] > 0) { ok[line]--; print "# " line; next }
         print
     }
     ' "$PUSHED_OK_FILE" "$FAILED_FILE" > "$FAILED_BODY_FILE"
     mv "$FAILED_BODY_FILE" "$FAILED_FILE"
-    failed_count=$(awk '!/^#/ && $0 != "" { c++ } END { print c+0 }' "$FAILED_FILE")
+    failed_count=$(awk '!/^[[:space:]]*(#|$)/ { c++ } END { print c+0 }' "$FAILED_FILE")
 else
     awk '
     NR==FNR { if ($0 != "") ok[$0]++; next }
-    line !~ /^#/ && line != "" && ok[line] > 0 { ok[line]--; next }
-    line !~ /^#/ && line != "" { print }
+    /^[[:space:]]*(#|$)/ { next }
+    ok[$0] > 0 { ok[$0]--; next }
+    { print }
     ' "$PUSHED_OK_FILE" "$IMAGES_LIST_FILE" > "$FAILED_BODY_FILE"
     failed_count=$(awk 'END { print NR+0 }' "$FAILED_BODY_FILE")
     if [[ "$failed_count" -gt 0 ]]; then
@@ -117,7 +133,7 @@ else
 fi
 if [[ "$failed_count" -gt 0 ]]; then
     echo "❌ $(tput -T xterm setaf 1) 未推送成功 ${failed_count} 个，见 $FAILED_FILE $(tput -T xterm sgr0)"
-    awk '!/^#/ && $0 != "" { print }' "$FAILED_FILE" | while IFS= read -r failed_image; do
+    awk '!/^[[:space:]]*(#|$)/ { print }' "$FAILED_FILE" | while IFS= read -r failed_image; do
         echo "❌ $(tput -T xterm setaf 1) $failed_image $(tput -T xterm sgr0)"
     done
     LIST_PUSH_FAILED=1
