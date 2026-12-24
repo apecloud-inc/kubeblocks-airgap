@@ -35,7 +35,6 @@ mssql:1.0.8
 mysql:1.0.6
 nacos:1.0.3
 oceanbase:1.0.3
-oceanbase-proxy:1.0.1
 postgresql:1.0.4
 pulsar:1.0.2
 qdrant:1.0.2
@@ -50,8 +49,6 @@ vastbase:1.0.2
 victoria-logs:1.0.1
 victoria-metrics:1.0.3
 zookeeper:1.0.3
-goldendb:1.0.2
-tdsql:1.0.2
 influxdb:1.0.4
 etcd:1.0.3
 milvus:1.0.3

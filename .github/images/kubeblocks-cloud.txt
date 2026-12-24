@@ -39,7 +39,6 @@ docker.io/apecloud/apecloud-addon-charts:mssql-1.0.8-v2.2.146
 docker.io/apecloud/apecloud-addon-charts:mysql-1.0.6-v2.2.146
 docker.io/apecloud/apecloud-addon-charts:greatdb-1.0.2-v2.2.146
 docker.io/apecloud/apecloud-addon-charts:oceanbase-1.0.3-v2.2.146
-docker.io/apecloud/apecloud-addon-charts:oceanbase-proxy-1.0.1-v2.2.146
 docker.io/apecloud/apecloud-addon-charts:postgresql-1.0.4-v2.2.146
 docker.io/apecloud/apecloud-addon-charts:pulsar-1.0.2-v2.2.146
 docker.io/apecloud/apecloud-addon-charts:qdrant-1.0.2-v2.2.146
@@ -51,8 +50,6 @@ docker.io/apecloud/apecloud-addon-charts:tidb-1.0.3-v2.2.146
 docker.io/apecloud/apecloud-addon-charts:vastbase-1.0.2-v2.2.146
 docker.io/apecloud/apecloud-addon-charts:victoria-metrics-1.0.3-v2.2.146
 docker.io/apecloud/apecloud-addon-charts:zookeeper-1.0.3-v2.2.146
-docker.io/apecloud/apecloud-addon-charts:goldendb-1.0.2-v2.2.146
-docker.io/apecloud/apecloud-addon-charts:tdsql-1.0.2-v2.2.146
 docker.io/apecloud/apecloud-addon-charts:influxdb-1.0.4-v2.2.146
 docker.io/apecloud/apecloud-addon-charts:etcd-1.0.3-v2.2.146
 docker.io/apecloud/apecloud-addon-charts:milvus-1.0.3-v2.2.146

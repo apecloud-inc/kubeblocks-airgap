@@ -718,153 +718,7 @@ with open('$tmp_file', 'w') as f:
     done  # End of for i loop
 }
 
-update_addon_chart_versions_from_manifest() {
-    local charts_file=".github/charts/kubeblocks-enterprise.txt"
-    
-    if [[ ! -f "$charts_file" ]]; then
-        echo "Charts file not found: $charts_file"
-        return
-    fi
-    
-    echo "$(tput -T xterm setaf 3)Updating addon chart versions in kubeblocks-enterprise.txt$(tput -T xterm sgr0)"
-    
-    # Dynamically extract all engine addons from manifest
-    mapfile -t engine_addons < <(yq e 'with_entries(select(.value[0].type == "engine" and .value[0].isAddon == true)) | keys | .[]' "${MANIFESTS_FILE}" 2>/dev/null || true)
-
-    for addon_name in "${engine_addons[@]}"; do
-        mapfile -t manifest_versions < <(yq e ".${addon_name}[].version" "${MANIFESTS_FILE}" 2>/dev/null || true)
-        if [[ ${#manifest_versions[@]} -eq 0 ]]; then
-            continue
-        fi
-
-        echo "  Reconciling ${addon_name} chart versions: ${manifest_versions[*]}"
-
-        # Rebuild every entry for this addon from the manifest in one pass.
-        # This handles additions, removals, and reorders without positional renames
-        # that can turn two distinct versions into duplicate lines.
-        local tmp_charts
-        tmp_charts=$(mktemp)
-        awk -v chart_name="${addon_name}" -v desired_versions="${manifest_versions[*]}" '
-            BEGIN {
-                desired_count = split(desired_versions, versions, " ")
-            }
-            index($0, chart_name ":") == 1 {
-                if (!written) {
-                    for (i = 1; i <= desired_count; i++) {
-                        print chart_name ":" versions[i]
-                    }
-                    written = 1
-                }
-                next
-            }
-            { print }
-            END {
-                if (!written) {
-                    for (i = 1; i <= desired_count; i++) {
-                        print chart_name ":" versions[i]
-                    }
-                }
-            }
-        ' "$charts_file" > "$tmp_charts"
-        mv "$tmp_charts" "$charts_file"
-    done
-    
-    echo "$(tput -T xterm setaf 2)Addon chart versions updated successfully$(tput -T xterm sgr0)"
-}
-
-update_addon_image_chart_versions_from_manifest() {
-    local images_files=(".github/images/kubeblocks-enterprise.txt" ".github/images/kubeblocks-cloud.txt")
-    local charts_file=".github/charts/kubeblocks-enterprise.txt"
-    
-    echo "$(tput -T xterm setaf 3)Updating addon image chart versions in kubeblocks-enterprise.txt and kubeblocks-cloud.txt$(tput -T xterm sgr0)"
-    
-    # Dynamically extract all engine addons from manifest
-    mapfile -t engine_addons < <(yq e 'with_entries(select(.value[0].type == "engine" and .value[0].isAddon == true)) | keys | .[]' "${MANIFESTS_FILE}" 2>/dev/null || true)
-    
-    for images_file in "${images_files[@]}"; do
-        if [[ ! -f "$images_file" ]]; then
-            echo "  WARNING: Images file not found: $images_file, skipping"
-            continue
-        fi
-        
-        echo "  Processing file: $images_file"
-        
-        for addon_name in "${engine_addons[@]}"; do
-            # Get versions from manifest
-            mapfile -t manifest_versions < <(yq e ".${addon_name}[].version" ${MANIFESTS_FILE} 2>/dev/null || true)
-            
-            if [[ ${#manifest_versions[@]} -eq 0 ]]; then
-                # No versions in manifest, skip
-                continue
-            fi
-            
-            # Determine Cloud suffix for new manifest structure (e.g. -v2.3.73)
-            # This fixes the bug where chart images in kubeblocks-enterprise.txt were not getting the Cloud suffix
-            # New manifest puts full suffixed tag in per-addon images[]; we append here for enterprise.txt
-            # Old manifests (no suffix) remain unchanged for compatibility
-            local cloud_suffix=""
-            if [[ -n "${CLOUD_VERSION:-}" ]]; then
-                local cv="${CLOUD_VERSION#v}"
-                cloud_suffix="-v${cv}"
-                echo "    [CLOUD-SUFFIX] Using cloud suffix '${cloud_suffix}' for ${addon_name} chart images"
-            fi
-            
-            # Check if this addon exists in charts file
-            if [[ -f "$charts_file" ]]; then
-                local charts_lines=$(grep "^${addon_name}:" "$charts_file" || true)
-                if [[ -z "$charts_lines" ]]; then
-                    # Addon not in charts file, skip
-                    continue
-                fi
-            fi
-            
-            # Get existing image chart lines from images file
-            # Use word boundary or end-of-pattern matching to avoid matching similar addon names (e.g., oceanbase vs oceanbase-proxy)
-            mapfile -t existing_lines < <(grep "docker.io/apecloud/apecloud-addon-charts:${addon_name}-[0-9]" "$images_file" || true)
-            
-            local existing_count=${#existing_lines[@]}
-            echo "    Reconciling ${addon_name} chart images: ${manifest_versions[*]}"
-
-            # Rebuild this addon's chart images from the manifest in one pass.
-            # The digit check prevents oceanbase from matching oceanbase-proxy.
-            local tmp_images
-            tmp_images=$(mktemp)
-            awk -v image_prefix="docker.io/apecloud/apecloud-addon-charts:${addon_name}-" \
-                -v desired_versions="${manifest_versions[*]}" \
-                -v cloud_suffix="${cloud_suffix}" \
-                -v existing_count="${existing_count}" '
-                function print_desired(    i) {
-                    for (i = 1; i <= desired_count; i++) {
-                        print image_prefix versions[i] cloud_suffix
-                    }
-                }
-                BEGIN {
-                    desired_count = split(desired_versions, versions, " ")
-                }
-                index($0, image_prefix) == 1 && substr($0, length(image_prefix) + 1, 1) ~ /^[0-9]$/ {
-                    if (!written) {
-                        print_desired()
-                        written = 1
-                    }
-                    next
-                }
-                existing_count == 0 && !written && NR > 5 && $0 ~ /^# / {
-                    print_desired()
-                    written = 1
-                }
-                { print }
-                END {
-                    if (!written) {
-                        print_desired()
-                    }
-                }
-            ' "$images_file" > "$tmp_images"
-            mv "$tmp_images" "$images_file"
-        done
-    done
-    
-    echo "$(tput -T xterm setaf 2)Addon image chart versions updated successfully$(tput -T xterm sgr0)"
-}
+source "$(dirname "${BASH_SOURCE[0]}")/addon_chart_images.sh"
 
 update_kubeblocks_enterprise_sections_from_manifest() {
     local enterprise_txt=".github/images/kubeblocks-enterprise.txt"
@@ -966,7 +820,7 @@ update_kubeblocks_enterprise_sections_from_manifest() {
                                 local normalized_img=$(echo "$img" | sed 's|^docker.io/||')
                                 
                                 # Skip images that are already handled by other update functions:
-                                # 1. apecloud-addon-charts: handled by update_addon_image_chart_versions_from_manifest()
+                                # 1. apecloud-addon-charts: handled by update_addon_charts_from_manifest()
                                 # 2. openconsole and other cloud components: handled by sed commands at the beginning
                                 # 3. kubeblocks core images: handled by sed commands with KUBEBLOCKS_VERSIONS
                                 # 4. gemini images: handled by sed commands with GEMINI_VERSION
@@ -1466,11 +1320,7 @@ main() {
                     update_addon_images_from_manifest "$addon_name"
                 done
                 
-                # Update addon chart versions in kubeblocks-enterprise.txt
-                update_addon_chart_versions_from_manifest
-                
-                # Update addon image chart versions in kubeblocks-enterprise.txt
-                update_addon_image_chart_versions_from_manifest
+                update_addon_charts_from_manifest "$MANIFESTS_FILE" "${CLOUD_VERSION:-}"
                 
                 # Update kubeblocks-enterprise.txt target sections (5 key sections)
                 update_kubeblocks_enterprise_sections_from_manifest
