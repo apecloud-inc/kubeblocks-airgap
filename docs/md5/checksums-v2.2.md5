@@ -69,8 +69,8 @@ f272ecb9104d1b172ec2d0bbdb18a8b8  zookeeper-v0.9.1.tar.gz
 b30fb61ac2e37c399eb6441851ba1fff  zookeeper-v0.9.1-arm64.tar.gz
 05643ce71cc6ce6363232d28faec53fc  camellia-redis-proxy-v1.0.3.tar.gz
 4aa16dc210fcd5d5087daec6b55a77a8  camellia-redis-proxy-v1.0.3-arm64.tar.gz
-23c29ad30f60e54b7ddf8fc6657ba5d5  clickhouse-v1.0.4.tar.gz
-70eed0a4e6a7a5236213458e583be063  clickhouse-v1.0.4-arm64.tar.gz
+8a2fe50fbe79ef63035acbae48fcc408  clickhouse-v1.0.4.tar.gz
+78f8b5816aef5ae9903a49a2063c37b1  clickhouse-v1.0.4-arm64.tar.gz
 941110e12d8c267821af244436bcb06f  damengdb-v1.0.4.tar.gz
 7a57f859ec760deb0cf494dda3114618  damengdb-arm-v1.0.4-arm64.tar.gz
 11aef39d6430af6b77b93c597416c8f7  doris-v1.0.5.tar.gz
@@ -105,8 +105,8 @@ a6827fd68c0417c93f87ece5ee483b04  minio-v1.0.3-arm64.tar.gz
 b324e1ae5f9ac4137db48f56e59f84df  mongodb-v1.0.4.tar.gz
 f03863336994d27cb079190cde2c87b4  mongodb-v1.0.4-arm64.tar.gz
 2a35d3fd4e1fe90a3eac477c909abddd  mssql-v1.0.8.tar.gz
-60c67fbf6745a82e2c421ec25d112ae8  mysql-v1.0.6.tar.gz
-70c6dcad94e90a5f701cc258af483703  mysql-arm-v1.0.6-arm64.tar.gz
+160578c20ea3cb27edf7da49924a34ba  mysql-v1.0.7.tar.gz
+395eeac47c8e303efe2cba91e61826d6  mysql-arm-v1.0.7-arm64.tar.gz
 fee904769f2294627c062cc729594544  nacos-v1.0.3.tar.gz
 7fdef5a6c54802bf06e43813d8848eb6  nacos-v1.0.3-arm64.tar.gz
 53f4f63dc4809298c57c45506eedc490  nebula-v1.0.3.tar.gz
@@ -127,6 +127,7 @@ c02cfe5fae73c2ddf926b3e441156d85  rabbitmq-v1.0.3.tar.gz
 c456eaa04e896fe6589a0d9399a2bf6f  redis-v1.0.4-arm64.tar.gz
 44790efa3475977c95108871e2ca7a86  rocketmq-v1.0.3.tar.gz
 6dcbfdb1cb88c3419cb7aa87235636a9  rocketmq-v1.0.3-arm64.tar.gz
+43da22521d58927cbef25ee00aeab34c  selectdb-v1.0.4.tar.gz
 f72c9d83ceab698c1a19014a0e6ab9b0  selectdb-v1.0.4-arm64.tar.gz
 7ac0955ec9b82685d62fc138273d673d  starrocks-v1.0.3.tar.gz
 a5b44f36cc793c9fc017eb6b19cc87e0  starrocks-v1.0.3-arm64.tar.gz
@@ -154,10 +155,10 @@ d9b96353f51c70429cc245a50f52ca1b  csi-driver-nfs-v4.10.0.tar.gz
 f45696ba18b7d3ce34a9a628cf5b5261  ingress-nginx-v4.12.1-arm64.tar.gz
 fedef14f6b76f8b4f2990ead19124cb5  kubebench-v0.0.19.tar.gz
 cfd139d9912f933232065796189d77cd  kubebench-v0.0.19-arm64.tar.gz
-ab3bec452bbb70664730f883b1facb13  kubeblocks-enterprise-v2.2.146.tar.gz
-09ab586ed9d185413cce2259318f9064  kubeblocks-enterprise-v2.2.146-arm64.tar.gz
-754690163dd515a1e0075b4c8abf3588  kubeblocks-enterprise-patch-v2.2.146.tar.gz
-ade5234a012d911eeb643ecfcc2a1c21  kubeblocks-enterprise-patch-v2.2.146-arm64.tar.gz
+bf4ecc2b39cfb1b40e0a254b08548602  kubeblocks-enterprise-v2.2.147.tar.gz
+9b420f656f9014e45e8b8328988a7fd7  kubeblocks-enterprise-v2.2.147-arm64.tar.gz
+38d7fb3b5dd801b2e80dbfeaf3cd8883  kubeblocks-enterprise-patch-v2.2.147.tar.gz
+6c75cab130b060ec2c70cf9a5031fbbf  kubeblocks-enterprise-patch-v2.2.147-arm64.tar.gz
 04b477bfa986fe6d4616030b60365429  metallb-v0.14.4.tar.gz
 551992bea629849bbd6d04edb4647ec6  metallb-v0.14.4-arm64.tar.gz
 bed0605b434ccc70625c1289fbb557fc  metrics-server-v3.12.0.tar.gz
