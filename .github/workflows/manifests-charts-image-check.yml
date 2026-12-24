@@ -10,6 +10,10 @@ on:
         default: ''
   workflow_call:
     inputs:
+      AIRGAP_COMMIT:
+        description: 'Airgap commit containing the updated image lists'
+        type: string
+        required: false
       RELEASE_VERSION:
         description: 'The version of release'
         type: string
@@ -44,6 +48,8 @@ jobs:
           echo "release-version=${RELEASE_VERSION}" >> $GITHUB_OUTPUT
 
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.AIRGAP_COMMIT || github.sha }}
 
       - name: Checkout apecloud Code
         uses: actions/checkout@v4

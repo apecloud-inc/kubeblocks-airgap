@@ -222,9 +222,11 @@ jobs:
 #    secrets: inherit
 
   check-manifests-charts-image:
+    needs: release-version
     uses: ./.github/workflows/manifests-charts-image-check.yml
     with:
       RELEASE_VERSION: "${{ inputs.APP_VERSION }}"
+      AIRGAP_COMMIT: ${{ needs.release-version.outputs.release-commit }}
     secrets: inherit
 
   send-check-message:
