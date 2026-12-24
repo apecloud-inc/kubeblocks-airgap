@@ -1,4 +1,4 @@
-# mysql v1.0.6
+# mysql v1.0.7
 docker.io/apecloud/mysql:5.7.44
 docker.io/apecloud/mysql:8.0.46
 docker.io/apecloud/mysql:8.4.10
@@ -7,7 +7,7 @@ docker.io/apecloud/mysql_audit_log:5.7.44
 docker.io/apecloud/mysql_audit_log:8.0.33
 docker.io/apecloud/orc-tools:1.0.2
 docker.io/apecloud/proxysql:2.4.4
-docker.io/apecloud/syncer:0.8.0
+docker.io/apecloud/syncer:0.8.5
 docker.io/apecloud/wal-g-mysql:3.0.0-ubuntu
 docker.io/apecloud/mysqld-exporter:0.15.1
 docker.io/apecloud/jemalloc:5.3.0
@@ -18,4 +18,4 @@ docker.io/apecloud/percona-xtrabackup:8.0
 docker.io/apecloud/percona-xtrabackup:2.4
 docker.io/apecloud/percona-xtrabackup:8.4
 docker.io/apecloud/xtrabackup:2.4
-docker.io/apecloud/mydumper:v0.21.3-2
+docker.io/apecloud/mydumper:v1.0.19-1

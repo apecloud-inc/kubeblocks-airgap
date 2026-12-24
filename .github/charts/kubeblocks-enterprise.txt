@@ -1,6 +1,6 @@
 kubeblocks:1.0.3-beta.10
-kubeblocks-cloud:v2.2.146
-kb-cloud-installer:2.2.146
+kubeblocks-cloud:v2.2.147
+kb-cloud-installer:2.2.147
 gemini:0.12.10
 gemini-monitor:0.12.10
 casdoor-helm-charts:v1.753.0
@@ -32,7 +32,7 @@ loki:1.0.3
 minio:1.0.3
 mongodb:1.0.4
 mssql:1.0.8
-mysql:1.0.6
+mysql:1.0.7
 nacos:1.0.3
 oceanbase:1.0.3
 postgresql:1.0.4
