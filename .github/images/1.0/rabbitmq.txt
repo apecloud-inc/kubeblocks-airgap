@@ -5,5 +5,7 @@ docker.io/apecloud/rabbitmq:3.13.7-management
 docker.io/apecloud/rabbitmq:4.0.9-management
 docker.io/apecloud/rabbitmq:4.1.8-management
 docker.io/apecloud/rabbitmq:4.2.8-management
+docker.io/apecloud/rabbitmq:4.2.9-management
 docker.io/apecloud/rabbitmq:4.3.2-management
+docker.io/apecloud/rabbitmq:4.3.9-management
 docker.io/apecloud/rabbitmq-plugins:4.2.0

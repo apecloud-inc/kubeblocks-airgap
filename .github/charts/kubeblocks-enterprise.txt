@@ -1,8 +1,8 @@
 kubeblocks:1.0.3-beta.10
-kubeblocks-cloud:v2.2.137
-kb-cloud-installer:2.2.137
-gemini:0.12.8
-gemini-monitor:0.12.8
+kubeblocks-cloud:v2.2.146
+kb-cloud-installer:2.2.146
+gemini:0.12.10
+gemini-monitor:0.12.10
 casdoor-helm-charts:v1.753.0
 ingress-nginx:4.12.1
 metallb:0.14.4
@@ -20,10 +20,10 @@ netshoot:0.1.0
 csi-driver-nfs:v4.10.0
 clickhouse:1.0.4
 damengdb:1.0.4
-doris:1.0.4
+doris:1.0.5
 elasticsearch:1.0.7
 gaussdb:1.0.3
-greatdb:1.0.1
+greatdb:1.0.2
 hadoop:1.0.3
 hive:1.0.2
 kafka:1.0.3
@@ -31,7 +31,7 @@ kingbase:1.0.8
 loki:1.0.3
 minio:1.0.3
 mongodb:1.0.4
-mssql:1.0.5
+mssql:1.0.8
 mysql:1.0.6
 nacos:1.0.3
 oceanbase:1.0.3
@@ -43,7 +43,7 @@ rabbitmq:1.0.3
 redis:1.0.4
 rocketmq:1.0.3
 starrocks:1.0.3
-selectdb:1.0.3
+selectdb:1.0.4
 foundationdb:1.0.3
 tidb:1.0.3
 vastbase:1.0.2
@@ -60,6 +60,6 @@ tdengine:1.0.3
 oracle:1.0.7
 kubebench:0.0.19
 he3sql:1.0.3
-mariadb:1.0.2
+mariadb:1.0.3
 seaweedfs:1.0.0
 valkey:1.0.3

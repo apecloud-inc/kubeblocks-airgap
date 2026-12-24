@@ -1,22 +1,22 @@
-# kubeblocks-enterprise-patch v2.2.137
-# KubeBlocks-Cloud v2.2.137
-docker.io/apecloud/kubeblocks-console:v2.2.137
-docker.io/apecloud/kubeblocks-console:v2.2.137-rds
-docker.io/apecloud/apiserver:v2.2.137
-docker.io/apecloud/cr4w:v2.2.137
-docker.io/apecloud/kb-cloud-installer:v2.2.137
-docker.io/apecloud/kb-cloud-hook:v2.2.137
-docker.io/apecloud/kb-cloud-docs:v2.2.137
-docker.io/apecloud/kubeblocks-installer:v2.2.137-offline
+# kubeblocks-enterprise-patch v2.2.146
+# KubeBlocks-Cloud v2.2.146
+docker.io/apecloud/kubeblocks-console:v2.2.146
+docker.io/apecloud/kubeblocks-console:v2.2.146-rds
+docker.io/apecloud/apiserver:v2.2.146
+docker.io/apecloud/cr4w:v2.2.146
+docker.io/apecloud/kb-cloud-installer:v2.2.146
+docker.io/apecloud/kb-cloud-hook:v2.2.146
+docker.io/apecloud/kb-cloud-docs:v2.2.146
+docker.io/apecloud/kubeblocks-installer:v2.2.146-offline
 docker.io/apecloud/dms:0.0.3-beta.3
 # KubeBlocks v1.0.3-beta.10
 docker.io/apecloud/kubeblocks:1.0.3-beta.10
 docker.io/apecloud/kubeblocks-dataprotection:1.0.3-beta.10
 docker.io/apecloud/kubeblocks-tools:1.0.3-beta.10
 docker.io/apecloud/kubeblocks-charts:1.0.3-beta.10
-# Gemini v0.12.8
-docker.io/apecloud/gemini:0.12.8
-docker.io/apecloud/gemini-tools:0.12.8
-docker.io/apecloud/easymetrics:0.12.8
-docker.io/apecloud/sla:0.12.8
-docker.io/apecloud/oteld:0.12.9
+# Gemini v0.12.10
+docker.io/apecloud/gemini:0.12.10
+docker.io/apecloud/gemini-tools:0.12.10
+docker.io/apecloud/easymetrics:0.12.10
+docker.io/apecloud/sla:0.12.10
+docker.io/apecloud/oteld:0.12.11
