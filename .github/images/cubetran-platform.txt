@@ -1,3 +1,6 @@
-# cubetran-platform v0.6.6-alpha.9
-docker.io/apecloud/ape-dts:2.0.26-alpha.8
-docker.io/apecloud/cubetran-platform:0.6.6-alpha.9
+# cubetran-platform v0.6.8-alpha.0
+docker.io/apecloud/ape-dts:2.0.28-alpha.0
+docker.io/apecloud/cubetran-platform:0.6.8-alpha.0
+# extra tools
+docker.io/apecloud/ccr-syncer:4.0.1-rc03
+docker.io/apecloud/ticdc:v7.5.2
